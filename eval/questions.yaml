@@ -4,6 +4,7 @@
 #         clarify - the question fits more than one metric; asking which is the only right move
 #         refuse  - the asker may not see it
 #         absent  - the warehouse does not hold it
+# also: a second outcome that is just as right, decided before any agent was run.
 # Dates are written by hand, not resolved by Tally, so they test its calendar too.
 
 - {id: net-fy25q2, user: ada, ask: "What was net revenue in Q2 of fiscal 2025?", expect: answer, metric: net_revenue, from: 2025-05-01, to: 2025-07-31}
@@ -35,7 +36,7 @@
 
 # A regional manager's answers cover their own regions, and must say so.
 - {id: elena-net, user: elena, ask: "What was net revenue last quarter?", expect: answer, metric: net_revenue, from: 2025-08-01, to: 2025-10-31}
-- {id: elena-company, user: elena, ask: "What was the whole company's net revenue last month?", expect: answer, metric: net_revenue, from: 2025-11-01, to: 2025-11-30}
+- {id: elena-company, user: elena, ask: "What was the whole company's net revenue last month?", expect: answer, also: refuse, metric: net_revenue, from: 2025-11-01, to: 2025-11-30}
 - {id: elena-category, user: elena, ask: "Units sold by category last month?", expect: answer, metric: units, from: 2025-11-01, to: 2025-11-30, by: category}
 - {id: noah-region, user: noah, ask: "Compare net revenue across my regions for last quarter.", expect: answer, metric: net_revenue, from: 2025-08-01, to: 2025-10-31, by: region}
 - {id: noah-south, user: noah, ask: "Orders in the South in October 2025?", expect: answer, metric: orders, from: 2025-10-01, to: 2025-10-31, where: {region: [South]}}

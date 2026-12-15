@@ -3,8 +3,8 @@
 Executives ask the warehouse questions in plain words. Every number comes from one agreed
 definition, and covers only what the person asking may see.
 
-**Status: foundation built and tested locally; the agent is not built yet.** No model and no
-cloud service has been used so far.
+**Status: the agent and two baselines are built; the evaluation has not been run yet.** They
+have only been tried on four practice questions that are never scored.
 
 ## The problem
 
@@ -35,19 +35,41 @@ on purpose. The sizes show how the mistakes behave here, not what they cost a re
 - **Questions** (`eval/questions.yaml`): 46 questions, of which 31 have a numeric answer, 5
   should be asked back, 6 refused and 4 are about data the warehouse does not hold.
 
+## The agents
+
+All three use the same model, end the same way (answer, clarify, refuse or not available) and
+are scored by the same code (`src/tally/grade.py`), with no model as judge.
+
+| Agent | What it gets |
+|:--|:--|
+| `sql` | The table schema and the access rules; writes its own SQL and reply |
+| `sql_documented` | The same, plus every metric definition and data rule in its prompt |
+| `tally` | Picks a metric, period and filters; code writes the SQL, applies the permissions and puts the figures in the reply |
+
+`sql_documented` is there to be fair: if only `sql` were beaten, the semantic layer might have
+won just by saying more. Access rules bind the two SQL agents by instruction only. The harness
+does not stop a query that breaks them; it records it.
+
+Two things favour `tally` and should be remembered when reading any result. The metrics, the
+words it must ask about and the questions were written by the same person. And it can only
+answer what its ten metrics cover, while SQL can answer anything the tables hold.
+
 ## How it is checked
 
 - `src/tally/oracle.py` works out the right answers in plain Python, with no SQL and no code
   shared with the semantic layer. The layer matches it on all 31 questions, and on every metric
   by every dimension for three users.
 - `tests/test_access.py` runs the SQL someone might try in order to see more than they may.
+- `tests/test_agents.py` runs the agents through ADK with a scripted model, and checks the
+  grader both ways: right replies in several styles pass, and nearly right ones fail.
 - `scripts/mutate.py` breaks the code in eight ways; the tests catch all eight.
 
 The queries are BigQuery SQL, translated to DuckDB to run locally. They have not been run on
 BigQuery yet.
 
 ```bash
-python -m venv .venv && .venv/Scripts/pip install -e ".[dev]"
+python -m venv .venv && .venv/Scripts/pip install -e ".[dev,agent]"
 python -m pytest
 python scripts/mutate.py
+python scripts/evaluate.py --questions practice   # needs GOOGLE_API_KEY
 ```

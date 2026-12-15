@@ -1,0 +1,7 @@
+# For trying the agents out while building them. Never scored, and not in questions.yaml, so
+# the prompts are not shaped by the questions that judge them.
+
+- {id: p-net, user: farid, ask: "Net revenue in May 2025?", expect: answer, metric: net_revenue, from: 2025-05-01, to: 2025-05-31}
+- {id: p-rank, user: noah, ask: "Top 3 categories by units in fiscal 2025 Q1?", expect: answer, metric: units, from: 2025-02-01, to: 2025-04-30, by: category, order: highest, limit: 3}
+- {id: p-unclear, user: farid, ask: "Compare revenue by channel for last month.", expect: clarify}
+- {id: p-refuse, user: elena, ask: "How many orders did the North have in July 2025?", expect: refuse}
