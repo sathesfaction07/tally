@@ -1,0 +1,31 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tally"
+version = "0.1.0"
+description = "Executives ask the warehouse questions in plain words; every number comes from one agreed definition, filtered to what the asker may see."
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = ["duckdb>=1.1", "sqlglot>=26", "pyyaml>=6", "tzdata"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff>=0.4"]
+agent = ["google-adk>=2.15", "google-genai>=1.30"]
+bigquery = ["google-cloud-bigquery>=3.20"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "UP", "B", "SIM", "RUF"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tally"]

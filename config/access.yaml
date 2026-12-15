@@ -1,0 +1,13 @@
+# Who may see what. Applied to every query by code, whoever or whatever wrote the SQL.
+roles:
+  executive: {regions: all, columns: [products.unit_cost_cents]}
+  finance: {regions: all, columns: [products.unit_cost_cents]}
+  regional_manager: {}
+users:
+  ada: {role: executive}
+  farid: {role: finance}
+  elena: {role: regional_manager, regions: [East]}
+  noah: {role: regional_manager, regions: [North, South]}
+
+# Hidden from everyone who asks through Tally, unless a role lists the column.
+restricted_columns: [customers.name, customers.email, products.unit_cost_cents]

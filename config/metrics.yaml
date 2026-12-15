@@ -1,0 +1,84 @@
+# The semantic layer: one agreed definition for every number, owned by a named team.
+#
+# Every metric is computed over `sales`: one row per order item, for completed orders from real
+# customers, with the item's refunds already added up, dated by the New York business day.
+
+metrics:
+  gross_revenue:
+    description: Price times quantity, before discounts and refunds.
+    sql: SUM(gross_cents)
+    unit: cents
+    owner: finance
+    synonyms: [gross sales, list sales]
+  net_revenue:
+    description: Gross revenue minus discounts and refunds. A refund counts against the day of the order, not the day it was paid.
+    sql: SUM(gross_cents - discount_cents - refunded_cents)
+    unit: cents
+    owner: finance
+    synonyms: [net sales]
+  discounts:
+    description: Discounts given on order items.
+    sql: SUM(discount_cents)
+    unit: cents
+    owner: finance
+  refunds:
+    description: Money refunded, counted against the day of the order.
+    sql: SUM(refunded_cents)
+    unit: cents
+    owner: finance
+    synonyms: [returns value]
+  refund_rate:
+    description: Refunds as a share of gross revenue after discounts.
+    sql: SAFE_DIVIDE(SUM(refunded_cents), SUM(gross_cents - discount_cents))
+    unit: ratio
+    owner: finance
+  orders:
+    description: Number of completed orders.
+    sql: COUNT(DISTINCT order_id)
+    unit: count
+    owner: operations
+  units:
+    description: Number of items sold, before returns.
+    sql: SUM(quantity)
+    unit: count
+    owner: operations
+  average_order_value:
+    description: Net revenue divided by completed orders.
+    sql: SAFE_DIVIDE(SUM(gross_cents - discount_cents - refunded_cents), COUNT(DISTINCT order_id))
+    unit: cents
+    owner: finance
+    synonyms: [aov, basket size]
+  active_customers:
+    description: Customers with at least one completed order in the period.
+    sql: COUNT(DISTINCT customer_id)
+    unit: count
+    owner: marketing
+    synonyms: [buyers]
+  gross_margin:
+    description: Net revenue minus the cost of the items sold.
+    sql: SUM(gross_cents - discount_cents - refunded_cents - cost_cents)
+    unit: cents
+    owner: finance
+    needs: [products.unit_cost_cents]
+    synonyms: [profit]
+
+dimensions:
+  region: {sql: region, values: [North, South, East, West]}
+  segment: {sql: segment, values: [Consumer, Business]}
+  channel: {sql: channel, values: [web, store, app]}
+  category: {sql: category, values: [Furniture, Lighting, Kitchen, Garden]}
+  product: {sql: product_name}
+  month: {sql: "FORMAT_DATE('%Y-%m', order_date)"}
+  fiscal_quarter:
+    sql: "CONCAT('FY', CAST(EXTRACT(YEAR FROM DATE_SUB(order_date, INTERVAL 1 MONTH)) AS STRING), '-Q', CAST(EXTRACT(QUARTER FROM DATE_SUB(order_date, INTERVAL 1 MONTH)) AS STRING))"
+
+# Words that mean more than one metric here. The agent must ask, not choose.
+ambiguous:
+  revenue: [gross_revenue, net_revenue]
+  sales: [gross_revenue, net_revenue, orders, units]
+  turnover: [gross_revenue, net_revenue]
+  best: [net_revenue, units, gross_margin]
+  performance: [net_revenue, orders, gross_margin]
+
+# Asked for, and not in this warehouse. Saying so is the right answer.
+not_available: [forecast, inventory, stock levels, marketing spend, employee, website traffic, customer satisfaction]
