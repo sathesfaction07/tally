@@ -19,8 +19,8 @@ MAX_MODEL_CALLS = 10
 
 COMMON = f"""You answer questions about a retailer's sales for its managers.
 Today is {TODAY}. The fiscal year starts in February: fiscal 2025 runs from February 2025 to
-January 2026, and its second quarter from May to July 2025. "Last quarter" and "this year" mean
-fiscal ones. A month named without a year is the most recent one.
+January 2026. "Last quarter" and "this year" mean fiscal ones. A month named without a year is
+the most recent one.
 
 End every conversation by calling finish exactly once, with one of these kinds:
 - answer: you have the figure they asked for.

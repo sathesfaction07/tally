@@ -24,7 +24,7 @@ from tally.desk import Desk
 from tally.grade import grade
 
 ROOT = Path(__file__).resolve().parents[1]
-ATTEMPTS = 4
+ATTEMPTS = 10
 
 
 def main() -> int:
@@ -32,12 +32,15 @@ def main() -> int:
     ap.add_argument("--questions", choices=("questions", "practice"), default="questions")
     ap.add_argument("--variants", nargs="+", choices=VARIANTS, default=list(VARIANTS))
     ap.add_argument("--model", default="gemini-3.5-flash-lite")
+    ap.add_argument("--only", nargs="+", metavar="ID", help="just these questions")
     ap.add_argument("--out", type=Path, default=None)
     args = ap.parse_args()
     out = args.out or ROOT / "runs" / f"{args.questions}.jsonl"
     out.parent.mkdir(parents=True, exist_ok=True)
 
     questions = yaml.safe_load((ROOT / "eval" / f"{args.questions}.yaml").read_text("utf-8"))
+    if args.only:
+        questions = [q for q in questions if q["id"] in args.only]
     rows = warehouse.generate()
     con, facts = warehouse.connect(rows), oracle.sales(rows)
     done = set()
@@ -62,7 +65,9 @@ def main() -> int:
                         print("the day's quota is used up", flush=True)
                         return 3
                     busy = any(s in text for s in ("429", "500", "502", "503", "504"))
-                    if not busy or attempt == ATTEMPTS:
+                    # A dropped connection, such as a laptop waking up. The question starts over.
+                    offline = type(e).__module__.startswith(("httpx", "httpcore"))
+                    if not (busy or offline) or attempt == ATTEMPTS:
                         raise
                     print(f"  {variant} {q['id']}: waiting ({type(e).__name__})", flush=True)
                     time.sleep(70)

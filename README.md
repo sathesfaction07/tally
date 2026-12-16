@@ -3,8 +3,10 @@
 Executives ask the warehouse questions in plain words. Every number comes from one agreed
 definition, and covers only what the person asking may see.
 
-**Status: the agent and two baselines are built; the evaluation has not been run yet.** They
-have only been tried on four practice questions that are never scored.
+**Status: the evaluation is being run again.** In the first run Tally got 45 of 46, against 33 and 8
+for two agents that write their own SQL. That comparison was unfair: an example in the prompt led
+the SQL agents to the wrong quarter. Without it, the better one got all 7 of the affected questions
+right instead of none. [The first run](reports/first-run/results.md) is kept for the record.
 
 ## The problem
 
