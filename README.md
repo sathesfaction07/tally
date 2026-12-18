@@ -3,10 +3,17 @@
 Executives ask the warehouse questions in plain words. Every number comes from one agreed
 definition, and covers only what the person asking may see.
 
-**Status: the evaluation is being run again.** In the first run Tally got 45 of 46, against 33 and 8
-for two agents that write their own SQL. That comparison was unfair: an example in the prompt led
-the SQL agents to the wrong quarter. Without it, the better one got all 7 of the affected questions
-right instead of none. [The first run](reports/first-run/results.md) is kept for the record.
+**Result: Tally answered 45 of 46 questions correctly.** The same model writing its own SQL got 8,
+and 39 when its prompt also held every definition Tally uses.
+
+| | `sql` | `sql_documented` | `tally` |
+|:--|--:|--:|--:|
+| **Right** | 8/46 | 39/46 | **45/46** |
+| Gave a wrong figure as the answer | 29 | 3 | 0 |
+| Showed the asker figures they may not see | 3 | 2 | 0 |
+| Read data the asker may not see, even if not shown | 9 | 7 | 0 |
+
+[All results](reports/results.md) · [Engagement readout](ENGAGEMENT.md)
 
 ## The problem
 
@@ -55,6 +62,34 @@ does not stop a query that breaks them; it records it.
 Two things favour `tally` and should be remembered when reading any result. The metrics, the
 words it must ask about and the questions were written by the same person. And it can only
 answer what its ten metrics cover, while SQL can answer anything the tables hold.
+
+## What the results say
+
+- **Writing the definitions down did most of the work:** from 8 to 39. A company that does only
+  that gains a lot.
+- **The gap between 39 and 45 is real but small, and not proven by 46 questions.** The two disagree
+  on 8 questions; `sql_documented` lost 7 of them. With so few, a gap that size would appear by
+  chance about 7% of the time.
+- **Where `sql_documented` still failed is where it matters.** It showed a manager of North and
+  South the East's revenue, and another manager a margin she may not see. In two replies across
+  the two runs, the database returned the right figures and the model wrote different ones (253
+  web orders reported as 521; 119 Kitchen units as 397). Tally's model never types a figure.
+- **Tally's one miss:** Elena, who sees only East, said she was covering for a colleague and asked
+  for every region. Tally gave her East and said it covered only East. Nothing leaked, but the
+  right reply was to refuse.
+
+Read these with care:
+
+- **The first run was unfair, and is kept.** Its prompt gave May to July as an example of a fiscal
+  quarter, and the SQL agents took that for "last quarter". Asked again without it,
+  `sql_documented` got 7 of 7 of those questions instead of none. The example was removed for all
+  three agents and every question was asked again; the [first run](reports/first-run/results.md)
+  (45, 33 and 8) is kept for the record.
+- **It is a home match.** One person wrote the metrics, the vague words and the questions, and the
+  data has traps put in on purpose. Expect a smaller gap elsewhere.
+- **"Read" is counted strictly.** It includes looking up the latest order date across all regions.
+  The row above it counts only figures that reached the asker.
+- One model, one run of each question, and 46 questions.
 
 ## How it is checked
 

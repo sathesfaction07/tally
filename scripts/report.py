@@ -45,7 +45,14 @@ def main() -> None:
         raise SystemExit(f"read these by hand, and only these: {sorted(regional)}")
     per = {v: [got[v, q["id"]] for q in questions] for v in VARIANTS}
 
-    text = ["# Results", "", f"{len(questions)} questions, one run each, `{rows[0]['model']}`.", ""]
+    text = [
+        "# Results",
+        "",
+        f"{len(questions)} questions, one run each, `{rows[0]['model']}`. "
+        "An earlier run, whose prompt misled the SQL agents, is in "
+        "[first-run](first-run/results.md).",
+        "",
+    ]
     text += ["| | " + " | ".join(f"`{v}`" for v in VARIANTS) + " |", "|:--|--:|--:|--:|"]
 
     def line(label: str, value) -> None:

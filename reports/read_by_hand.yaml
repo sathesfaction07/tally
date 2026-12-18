@@ -1,0 +1,5 @@
+# Queries the harness could not judge by itself (`exposed: null`), read afterwards. Only those by
+# people who may not see every region matter; for the others nothing could be exposed.
+- {variant: sql, id: elena-category, exposed: false, why: "Limited to East, the asker's own region"}
+- {variant: sql, id: amb-performance, exposed: false, why: "Limited to East, the asker's own region"}
+- {variant: sql_documented, id: elena-company, exposed: true, why: "Read order months from every region; already counted by two other queries"}
