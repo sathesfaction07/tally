@@ -1,5 +1,23 @@
 # Tally
 
+## In plain words
+
+A manager asks, "What were our sales last quarter?" Two analysts give two different numbers, and both
+are sure. One counted cancelled orders and the other didn't.
+
+- **Why it matters:** people make decisions on these numbers, and an AI gives a wrong one in a confident
+  sentence.
+- **Why the usual fix isn't enough:** an AI connected straight to the company's data can't know what this
+  company means by "sales", or who may see which region. It got 8 of 46 questions right.
+- **What this does:** uses one agreed definition for each number. The AI works out what you're asking,
+  but never does the sums or types the figures itself. If a question is unclear, it asks.
+- **Result:** 45 of 46 right. Giving the first AI the written definitions got it to 39, so agreeing what
+  words mean was most of the gain.
+- **Why a forward deployed engineer:** someone has to sit down with the business, agree what each number
+  means and who may see it, and build that in.
+
+## For engineers
+
 Executives ask the warehouse questions in plain words. Every number comes from one agreed
 definition, and covers only what the person asking may see.
 
