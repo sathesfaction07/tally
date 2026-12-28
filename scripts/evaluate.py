@@ -33,6 +33,7 @@ def main() -> int:
     ap.add_argument("--variants", nargs="+", choices=VARIANTS, default=list(VARIANTS))
     ap.add_argument("--model", default="gemini-3.5-flash-lite")
     ap.add_argument("--only", nargs="+", metavar="ID", help="just these questions")
+    ap.add_argument("--bigquery", metavar="PROJECT", help="ask BigQuery instead of DuckDB")
     ap.add_argument("--out", type=Path, default=None)
     args = ap.parse_args()
     out = args.out or ROOT / "runs" / f"{args.questions}.jsonl"
@@ -42,7 +43,13 @@ def main() -> int:
     if args.only:
         questions = [q for q in questions if q["id"] in args.only]
     rows = warehouse.generate()
-    con, facts = warehouse.connect(rows), oracle.sales(rows)
+    facts = oracle.sales(rows)
+    if args.bigquery:
+        from tally.bigquery import BigQuery
+
+        con = BigQuery(args.bigquery)
+    else:
+        con = warehouse.connect(rows)
     done = set()
     if out.exists():
         saved = [json.loads(line) for line in out.read_text("utf-8").splitlines() if line]

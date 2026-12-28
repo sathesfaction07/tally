@@ -119,8 +119,38 @@ Read these with care:
   grader both ways: right replies in several styles pass, and nearly right ones fail.
 - `scripts/mutate.py` breaks the code in eight ways; the tests catch all eight.
 
-The queries are BigQuery SQL, translated to DuckDB to run locally. They have not been run on
-BigQuery yet.
+## On BigQuery
+
+The queries are BigQuery SQL. They run as they are on BigQuery, and translated on DuckDB, which is
+what the tests use when there is no project. On 28 December 2026 the question and access tests ran
+on both, and **BigQuery gave the right answer every time**:
+
+| Checked on real BigQuery | Result |
+|:--|:--|
+| The 31 questions with a numeric answer, and every metric by every dimension for three users, against `oracle.py` | All match |
+| The SQL someone might try in order to see more than they may | None of it worked |
+| Two faults planted on purpose: the UTC day, and refunds not limited to the region | Both caught |
+
+The scores at the top were measured on DuckDB and haven't been repeated on BigQuery.
+
+To try it for free, use a Google Cloud project with no billing account, which BigQuery calls the
+[sandbox](https://docs.cloud.google.com/bigquery/docs/sandbox). All the tests together read about
+6 GB of the 1 TB it allows each month. A query that would read more than 200 MB fails instead.
+
+```bash
+pip install -e ".[dev,agent,bigquery]"
+gcloud auth application-default login
+gcloud services enable bigquery.googleapis.com --project your-project
+python -m tally.bigquery load --project your-project     # the tables last 60 days
+TALLY_BIGQUERY_PROJECT=your-project python -m pytest
+```
+
+`scripts/evaluate.py --bigquery your-project` puts the questions to the agents there.
+
+Tally's rules are applied by Tally: anyone who can sign in to the project directly can read every
+table. In a company, only Tally's own account should have that access, and only to read.
+
+## Run it
 
 ```bash
 python -m venv .venv && .venv/Scripts/pip install -e ".[dev,agent]"

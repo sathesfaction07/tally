@@ -15,8 +15,10 @@ from __future__ import annotations
 
 import random
 from datetime import UTC, datetime, timedelta
+from typing import Protocol
 
 import duckdb
+from sqlglot import exp
 
 SEED = 20251215
 REGIONS = ("North", "South", "East", "West")
@@ -58,6 +60,30 @@ DUCKDB_TYPES = {
 }  # fmt: skip
 
 Rows = dict[str, list[dict]]
+
+
+class QueryError(Exception):
+    """The warehouse could not run a query."""
+
+
+class Remote(Protocol):
+    """A warehouse that takes BigQuery SQL, such as `tally.bigquery.BigQuery`."""
+
+    def run(self, sql: str) -> tuple[list[str], list[tuple]]: ...
+
+
+Warehouse = duckdb.DuckDBPyConnection | Remote
+
+
+def run(con: Warehouse, tree: exp.Expression) -> tuple[list[str], list[tuple]]:
+    """Run a parsed query on either warehouse. Returns the column names and the rows."""
+    if not isinstance(con, duckdb.DuckDBPyConnection):
+        return con.run(tree.sql(dialect="bigquery"))
+    try:
+        cursor = con.execute(tree.sql(dialect="duckdb"))
+        return [c[0] for c in cursor.description], cursor.fetchall()
+    except duckdb.Error as e:
+        raise QueryError(str(e)) from e
 
 
 def generate(seed: int = SEED, customers: int = 900, orders: int = 9_000) -> Rows:

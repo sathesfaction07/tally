@@ -137,9 +137,5 @@ def secure(sql: str, user: User) -> exp.Expression:
     return tree
 
 
-def to_duckdb(tree: exp.Expression) -> str:
-    return tree.sql(dialect="duckdb")
-
-
 def to_bigquery(tree: exp.Expression) -> str:
     return tree.sql(dialect="bigquery")
