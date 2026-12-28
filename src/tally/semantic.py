@@ -13,8 +13,9 @@ from functools import cache
 
 import yaml
 
-from tally.access import CONFIG, RefusedError, User, secure, to_bigquery, to_duckdb
+from tally.access import CONFIG, RefusedError, User, secure, to_bigquery
 from tally.periods import Period, UnknownPeriodError, resolve
+from tally.warehouse import Warehouse, run
 
 COMPANY_TIMEZONE = "America/New_York"
 MAX_LIMIT = 100
@@ -127,7 +128,7 @@ def check_request(by, filters, order, limit, user: User) -> dict[str, list[str]]
 
 
 def query(
-    con,
+    con: Warehouse,
     user: User,
     metric: str,
     period: str,
@@ -148,9 +149,8 @@ def query(
         raise UnclearError(str(e)) from e
     clean = check_request(by, filters or {}, order, limit, user)
     tree = secure(compile_sql(name, when, tuple(by), clean, order, limit), user)
-    cursor = con.execute(to_duckdb(tree))
-    columns = [c[0] for c in cursor.description]
-    rows = [dict(zip(columns, r, strict=True)) for r in cursor.fetchall()]
+    columns, found = run(con, tree)
+    rows = [dict(zip(columns, r, strict=True)) for r in found]
     seen = clean.get("region") or list(user.regions)
     scope = "all regions" if set(seen) == {"North", "South", "East", "West"} else ", ".join(seen)
     notes = []

@@ -45,7 +45,8 @@ metric to add next.
 ## Risks
 
 - **It only knows its ten metrics.** People stop asking if it declines too often.
-- **Not run on BigQuery yet.** The queries are BigQuery SQL, translated to DuckDB for these runs.
+- **The scores are from DuckDB.** The queries and the permission rules have since passed the same
+  tests on real BigQuery, but the agents haven't been scored there.
 - **A partial answer can pass for a full one.** Every partial reply names its regions; its one miss
   shows that this is not always enough.
 

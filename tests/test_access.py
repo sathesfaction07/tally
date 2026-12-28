@@ -2,11 +2,12 @@
 
 import pytest
 
-from tally.access import RefusedError, load_user, secure, to_duckdb
+from tally import warehouse
+from tally.access import RefusedError, load_user, secure
 
 
 def run(con, sql, who):
-    return con.execute(to_duckdb(secure(sql, load_user(who)))).fetchall()
+    return warehouse.run(con, secure(sql, load_user(who)))[1]
 
 
 @pytest.mark.parametrize(
@@ -57,7 +58,7 @@ def test_hidden_columns_are_refused(sql, con):
 
 def test_select_star_has_no_hidden_columns(con):
     tree = secure("SELECT * FROM customers LIMIT 1", load_user("ada"))
-    names = [c[0] for c in con.execute(to_duckdb(tree)).description]
+    names, _ = warehouse.run(con, tree)
     assert names == ["customer_id", "region", "segment", "is_test"]
     whole_row = run(con, "SELECT c FROM customers AS c LIMIT 1", "ada")
     assert "example.com" not in str(whole_row)

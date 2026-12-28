@@ -53,11 +53,11 @@ def test_every_metric_by_every_dimension(metric, by, who, con, facts):
         assert row.get(by, "") == group and same(row["value"], value)
 
 
-def test_the_traps_change_the_answer(con):
+def test_the_traps_change_the_answer(duck):
     """If a trap made no difference, passing the questions would not show that it is handled."""
 
     def net(join: str, where: str, day: str) -> int:
-        return con.execute(f"""
+        return duck.execute(f"""
             SELECT SUM(i.quantity * i.unit_price_cents - i.discount_cents
                        - COALESCE(r.amount_cents, 0))
             FROM order_items i JOIN orders o USING (order_id) JOIN customers c USING (customer_id)
@@ -68,7 +68,7 @@ def test_the_traps_change_the_answer(con):
     real = "o.status = 'complete' AND NOT c.is_test"
     local = "CAST(o.ordered_at AT TIME ZONE 'America/New_York' AS DATE)"
     right = net(once, real, local)
-    assert right == query(con, load_user("ada"), "net_revenue", "2025-01").rows[0]["value"]
+    assert right == query(duck, load_user("ada"), "net_revenue", "2025-01").rows[0]["value"]
     assert net("refunds", real, local) != right  # several refunds repeat the item
     assert net(once, "o.status = 'complete'", local) != right  # test accounts
     assert net(once, "NOT c.is_test", local) != right  # cancelled orders

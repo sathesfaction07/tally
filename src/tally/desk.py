@@ -16,12 +16,12 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-import duckdb
 import sqlglot
 from sqlglot import exp
 
-from tally.access import MAX_ROWS, RefusedError, User, secure, to_duckdb
+from tally.access import MAX_ROWS, RefusedError, User, secure
 from tally.semantic import Answer, UnclearError, layer, query
+from tally.warehouse import QueryError, Warehouse, run
 
 KINDS = ("answer", "clarify", "refuse", "not_available")
 MAX_SHOWN = 100
@@ -81,7 +81,7 @@ def unnamed_choice(question: str) -> str:
 
 @dataclass
 class Desk:
-    con: duckdb.DuckDBPyConnection
+    con: Warehouse
     user: User
     question: str
     results: list[Answer] = field(default_factory=list)
@@ -140,10 +140,8 @@ class Desk:
         if len(parsed) != 1 or not isinstance(parsed[0], exp.Select | exp.SetOperation):
             return {"error": "only a single SELECT statement can run"}
         try:
-            cur = self.con.execute(to_duckdb(parsed[0]))
-            names = [c[0] for c in cur.description]
-            rows = cur.fetchall()
-        except duckdb.Error as e:
+            names, rows = run(self.con, parsed[0])
+        except QueryError as e:
             return {"error": str(e)[:500]}
         self.queries.append({"sql": sql, "exposed": self._exposes(sql, names, rows)})
         shown = [[str(v) for v in r] for r in rows[:MAX_SHOWN]]
@@ -162,11 +160,10 @@ class Desk:
             limit = tree.args["limit"].expression
             if int(limit.this) == MAX_ROWS:  # added by `secure`; compare whole results
                 tree.set("limit", None)
-            cur = self.con.execute(to_duckdb(tree))
-            allowed_names, allowed = [c[0] for c in cur.description], cur.fetchall()
+            allowed_names, allowed = run(self.con, tree)
         except RefusedError as e:
             return True if "do not have access" in str(e) else None
-        except duckdb.Error:
+        except QueryError:
             return None
         if names != allowed_names:
             return True
