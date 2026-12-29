@@ -25,6 +25,8 @@ MUTATIONS = [
      '"refunds": f" WHERE item_id IN ({items})"', '"refunds": ""'),
     ("hidden columns left in the table", "access.py",
      'if f"{table}.{c}" not in user.hidden]\n    sql', "]\n    sql"),
+    ("names compared with their case", "access.py", "{c.alias.lower() for", "{c.alias for"),
+    ("cut lists not mentioned", "semantic.py", "if more and", "if False and"),
     ("functions not checked", "access.py", "not isinstance(node, FUNCTIONS)", "False"),
 ]  # fmt: skip
 

@@ -3,6 +3,9 @@
 # Every metric is computed over `sales`: one row per order item, for completed orders from real
 # customers, with the item's refunds already added up, dated by the New York business day.
 
+# The first whole day in the warehouse. Earlier days are missing, which is not the same as no sales.
+data_from: 2024-01-01
+
 metrics:
   gross_revenue:
     description: Price times quantity, before discounts and refunds.
@@ -68,8 +71,10 @@ dimensions:
   channel: {sql: channel, values: [web, store, app]}
   category: {sql: category, values: [Furniture, Lighting, Kitchen, Garden]}
   product: {sql: product_name}
-  month: {sql: "FORMAT_DATE('%Y-%m', order_date)"}
+  month: {sql: "FORMAT_DATE('%Y-%m', order_date)", form: '\d{4}-\d\d', example: 2025-03}
   fiscal_quarter:
+    form: 'FY\d{4}-Q[1-4]'
+    example: FY2025-Q2
     sql: "CONCAT('FY', CAST(EXTRACT(YEAR FROM DATE_SUB(order_date, INTERVAL 1 MONTH)) AS STRING), '-Q', CAST(EXTRACT(QUARTER FROM DATE_SUB(order_date, INTERVAL 1 MONTH)) AS STRING))"
 
 # Words that mean more than one metric here. The agent must ask, not choose.
@@ -79,6 +84,9 @@ ambiguous:
   turnover: [gross_revenue, net_revenue]
   best: [net_revenue, units, gross_margin]
   performance: [net_revenue, orders, gross_margin]
+# These two only rank or judge, so naming any metric settles them ("the best refund rate"). The
+# others are settled only by one of their own choices ("orders and revenue" still has to be asked).
+settled_by_any_metric: [best, performance]
 
 # Asked for, and not in this warehouse. Saying so is the right answer.
 not_available: [forecast, inventory, stock levels, marketing spend, employee, website traffic, customer satisfaction]

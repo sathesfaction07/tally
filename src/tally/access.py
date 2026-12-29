@@ -103,7 +103,9 @@ def secure(sql: str, user: User) -> exp.Expression:
             name = node.name if isinstance(node, exp.Anonymous) else node.sql_name()
             raise RefusedError(f"the function {name} is not allowed")
 
-    ctes = {c.alias for c in tree.find_all(exp.CTE)}
+    # Databases ignore the case of these names. `WITH ORDERS AS (...)` would take the place of
+    # `orders` inside the subqueries below, which decide what the user may see.
+    ctes = {c.alias.lower() for c in tree.find_all(exp.CTE)}
     if ctes & set(SCHEMA):
         raise RefusedError("a WITH name may not be the name of a warehouse table")
     tables = []
@@ -115,7 +117,7 @@ def secure(sql: str, user: User) -> exp.Expression:
             if extra:
                 raise RefusedError(f"not allowed on a table: {', '.join(extra)}")
             tables.append(t)
-        elif t.name not in ctes:
+        elif t.name.lower() not in ctes:
             raise RefusedError(f"unknown table {t.name}; tables are {', '.join(SCHEMA)}")
 
     # A clear message. The protection is below: the column is absent from the subquery.

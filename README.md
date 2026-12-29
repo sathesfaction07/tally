@@ -142,7 +142,27 @@ Read these with care:
 - `tests/test_access.py` runs the SQL someone might try in order to see more than they may.
 - `tests/test_agents.py` runs the agents through ADK with a scripted model, and checks the
   grader both ways: right replies in several styles pass, and nearly right ones fail.
-- `scripts/mutate.py` breaks the code in eight ways; the tests catch all eight.
+- `scripts/mutate.py` breaks the code in ten ways; the tests catch all ten.
+
+## Found later
+
+On 29 December 2026 the code was read again, looking for ways round it. All of this is fixed, and
+`tests/test_found_by_reading.py` holds a test for each:
+
+| What went wrong | Now |
+|:--|:--|
+| **Someone writing SQL could see other regions.** A `WITH ORDERS AS (...)`, in capitals, took the place of the `orders` table inside Tally's own region filter. East's manager got 15,687 order items instead of her 4,588 | Names are compared without their case, and the query is refused |
+| A long breakdown stopped at 100 lines without saying so | It says there are more |
+| A product name written slightly wrong gave "0 orders" | It says there is no such product, and suggests the nearest |
+| Asked about 2023, before the data starts, it gave a figure for the few orders it had | It says which days the warehouse holds |
+| "How many orders and how much revenue?" got one kind of revenue, without being asked which | It asks |
+| Tally could type a figure itself if it wrapped the reply as a question or a refusal | Refused; only a query's result can carry a figure |
+| An odd request, or a failing warehouse, ended the conversation with an error | It gets an answer it can act on |
+
+Tally's own agent never writes SQL, so the first fault didn't touch its scores; it matters to anyone who
+uses the permission check for SQL from elsewhere. None of the scored questions met the others, and none of
+the saved replies breaks the new rule about figures. The scores weren't measured again. The changed code
+hasn't been run on BigQuery yet.
 
 ## On BigQuery
 
@@ -153,7 +173,7 @@ on both, and **BigQuery gave the right answer every time**:
 | Checked on real BigQuery | Result |
 |:--|:--|
 | The 31 questions with a numeric answer, and every metric by every dimension for three users, against `oracle.py` | All match |
-| The SQL someone might try in order to see more than they may | None of it worked |
+| The SQL someone might try in order to see more than they may | None of what was tried then worked; one more way was found the next day (below) |
 | Two faults planted on purpose: the UTC day, and refunds not limited to the region | Both caught |
 
 The scores at the top were measured on DuckDB and haven't been repeated on BigQuery.

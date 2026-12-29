@@ -27,7 +27,7 @@ wrong figures exactly where nobody has checked the definition.
 | Claim | Evidence |
 |:--|:--|
 | 45, 39 and 8 of 46 | `reports/results.md`, scored by code against an oracle that shares no code with Tally |
-| Nothing leaked through Tally | 0 of 46 in the run, and `tests/test_access.py` attacks the layer directly |
+| Nothing leaked through Tally | 0 of 46 in the run, and `tests/test_access.py` attacks the layer directly. A later reading found one way past it, for SQL written by hand; it is closed and tested |
 | The baseline got a fair chance | Every definition in its prompt; a run that misled it was found, fixed and repeated |
 
 ## Rollout
@@ -46,7 +46,8 @@ metric to add next.
 
 - **It only knows its ten metrics.** People stop asking if it declines too often.
 - **The scores are from DuckDB.** The queries and the permission rules have since passed the same
-  tests on real BigQuery, but the agents haven't been scored there.
+  tests on real BigQuery, but the agents haven't been scored there, and fixes made on
+  29 December 2026 have run on DuckDB only.
 - **A partial answer can pass for a full one.** Every partial reply names its regions; its one miss
   shows that this is not always enough.
 

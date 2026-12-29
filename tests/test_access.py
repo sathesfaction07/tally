@@ -125,8 +125,8 @@ def test_unknown_users_have_no_access(name):
 
 
 def test_filter_values_are_data_not_sql(con):
-    from tally.semantic import query
+    from tally.semantic import UnclearError, query
 
     trick = "x') OR TRUE OR region IN ('West"
-    a = query(con, load_user("elena"), "orders", "2025", filters={"product": [trick, "a\\"]})
-    assert a.rows == [{"value": 0}]
+    with pytest.raises(UnclearError, match="no product"):  # see also test_found_by_reading.py
+        query(con, load_user("elena"), "orders", "2025", filters={"product": [trick, "a\\"]})

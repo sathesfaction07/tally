@@ -7,7 +7,7 @@ something language models get wrong, so a period is a name and this module gives
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, timedelta
 
 TODAY = date(2025, 12, 15)
@@ -23,10 +23,11 @@ class Period:
     start: date
     end: date  # inclusive
     label: str
+    today: date = TODAY
 
     @property
     def partial(self) -> bool:
-        return self.end >= TODAY
+        return self.end >= self.today
 
 
 def _month(year: int, month: int) -> date:
@@ -39,13 +40,19 @@ def _span(year: int, month: int, months: int, label: str) -> Period:
 
 
 def resolve(name: str, today: date = TODAY) -> Period:
-    """A period by name.
+    """A period by name, as seen from `today`."""
+    return replace(_resolve(name, today), today=today)
 
-    2025-03, 2025-q2 and 2025 are calendar; fy2025 and fy2025-q2 are fiscal. Also last_month,
+
+def _resolve(name: str, today: date) -> Period:
+    """2025-03, 2025-q2 and 2025 are calendar; fy2025 and fy2025-q2 are fiscal. Also last_month,
     this_month, last_quarter, this_quarter, last_year and this_year, where quarters and years
     are fiscal, and an explicit 2025-03-01..2025-03-15.
     """
-    n = name.strip().lower().replace(" ", "")
+    n = re.sub(r"\s+", " ", str(name).strip().lower())
+    n = n.replace(" ", "_" if re.match(r"(this|last) ", n) else "")
+    if (m := re.match(r"(?:fy)?(\d{4})", n)) and not 2000 <= int(m[1]) <= 2100:
+        raise UnknownPeriodError(f"no such year here: {name}")
     if m := re.fullmatch(r"(\d{4}-\d\d-\d\d)\.\.(\d{4}-\d\d-\d\d)", n):
         try:
             start, end = date.fromisoformat(m[1]), date.fromisoformat(m[2])

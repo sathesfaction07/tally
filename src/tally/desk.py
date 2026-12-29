@@ -59,7 +59,7 @@ def render(a: Answer) -> str:
 
 
 def unnamed_choice(question: str) -> str:
-    """The choices, if the question uses a word with several meanings and names no metric.
+    """The choices, if the question uses a word with several meanings and does not settle it.
 
     Stops an agent from quietly picking one: "revenue" has to be asked about, while "net
     revenue" names its metric.
@@ -67,16 +67,25 @@ def unnamed_choice(question: str) -> str:
     text = " ".join(re.findall(r"[a-z]+", question.lower()))
 
     def has(words: str) -> bool:
-        return bool(re.search(rf"\b{re.escape(words)}\b", text))
+        return bool(re.search(rf"\b{re.escape(words)}s?\b", text))
 
     cfg = layer()
-    for name, spec in cfg["metrics"].items():
-        if has(name.replace("_", " ")) or any(has(s) for s in spec.get("synonyms") or []):
-            return ""
+    named = {
+        name
+        for name, spec in cfg["metrics"].items()
+        if has(name.replace("_", " ")) or any(has(s) for s in spec.get("synonyms") or [])
+    }
     for word, choices in cfg["ambiguous"].items():
-        if has(word):
+        settled = named if word in cfg["settled_by_any_metric"] else named & set(choices)
+        if has(word) and not settled:
             return f"{word!r} could mean: {', '.join(choices)}. Ask which one is meant."
     return ""
+
+
+def has_figure(message: str) -> bool:
+    """An amount, a rate or a count, as opposed to a date, a year or a small number."""
+    text = re.sub(r"\b(FY ?)?(19|20)\d\d(-\d\d){0,2}\b", " ", message, flags=re.I)
+    return bool(re.search(r"[$€£]\s*\d|\d\s*%|\d[\d,.]*\d{2}|\d[.,]\d", text))
 
 
 @dataclass
@@ -106,6 +115,8 @@ class Desk:
             return {"unclear": str(e)}
         except RefusedError as e:
             return {"refused": str(e)}
+        except QueryError:
+            return {"error": "the warehouse could not run this; try once more, then say so"}
         self.results.append(a)
         return {
             "result_id": len(self.results),
@@ -127,6 +138,9 @@ class Desk:
             message = render(self.results[result_id - 1])
         elif not message.strip():
             return {"error": "say in the message what to ask, or why there is no answer"}
+        elif has_figure(message):
+            # Otherwise a figure typed by the model could reach the reader after all.
+            return {"error": "no figures in the message; to give one, answer with a result_id"}
         self.finished = {"kind": kind, "message": message}
         return {"ok": True}
 
