@@ -16,6 +16,31 @@ are sure. One counted cancelled orders and the other didn't.
 - **Why a forward deployed engineer:** someone has to sit down with the business, agree what each number
   means and who may see it, and build that in.
 
+## See it work
+
+The same three questions, asked of both assistants. It plays by itself and takes about half a minute.
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/demo/demo-dark-narrow.svg">
+  <source media="(max-width: 600px)" srcset="docs/demo/demo-light-narrow.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/demo/demo-dark-wide.svg">
+  <img src="docs/demo/demo-light-wide.svg" width="860" alt="A looping demo of three questions put to an AI connected straight to company data, and to Tally. The same answers are written out below.">
+</picture>
+
+<details>
+<summary>Read the demo as text</summary>
+
+| Question | AI connected straight to the data | With Tally |
+|:--|:--|:--|
+| **Ada, an executive:** How much net revenue did we make last quarter? | $761,516.09. That's $7,089 too high: it counted test accounts and used the wrong time zone. | $754,426.63, which is right, with the definition it used. |
+| **Ada:** How were sales in October? | $273,232.45, without saying which kind of sales it had picked. | By "sales", do you mean net revenue, gross revenue, number of orders, or units sold? |
+| **Noah, who manages North and South:** How did East do on net revenue compared with North last month? | East: $75,054.44. North: $61,903.27. Noah isn't allowed to see East's figures. | You do not have access to the region East. |
+
+These are real answers from the scored test run, shortened. Over all 46 questions, the first assistant got 8 right and Tally 45.
+The company and its data are invented.
+
+</details>
+
 ## For engineers
 
 Executives ask the warehouse questions in plain words. Every number comes from one agreed
