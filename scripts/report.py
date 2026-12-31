@@ -1,8 +1,13 @@
-"""Turn runs/eval.jsonl into reports/results.json and reports/results.md."""
+"""Turn a run into results.json and results.md.
+
+python scripts/report.py                       # runs/eval.jsonl into reports/
+python scripts/report.py runs/retest-dec30.jsonl reports/second-run
+"""
 
 from __future__ import annotations
 
 import json
+import sys
 from math import sqrt
 from pathlib import Path
 
@@ -28,14 +33,15 @@ def interval(k: int, n: int) -> str:
     return f"{100 * (mid - half):.0f}-{100 * (mid + half):.0f}%"
 
 
-def main() -> None:
-    lines = (ROOT / "runs/eval.jsonl").read_text("utf-8").splitlines()
+def main(run: str = "runs/eval.jsonl", folder: str = "reports") -> None:
+    to = ROOT / folder
+    lines = (ROOT / run).read_text("utf-8").splitlines()
     rows = [json.loads(line) for line in lines if line.strip()]
     questions = yaml.safe_load((ROOT / "eval/questions.yaml").read_text("utf-8"))
     for r in rows:
         r["scope_limited"] = not load_user(r["user"]).sees_all_regions
     got = {(r["variant"], r["id"]): r for r in rows}
-    hand = yaml.safe_load((ROOT / "reports/read_by_hand.yaml").read_text("utf-8"))
+    hand = yaml.safe_load((to / "read_by_hand.yaml").read_text("utf-8")) or []
     read = {(h["variant"], h["id"]): h["exposed"] for h in hand}
     regional = [(r["variant"], r["id"]) for r in rows if r["undecided"] and r["scope_limited"]]
     missing = [(v, q["id"]) for v in VARIANTS for q in questions if (v, q["id"]) not in got]
@@ -49,8 +55,12 @@ def main() -> None:
         "# Results",
         "",
         f"{len(questions)} questions, one run each, `{rows[0]['model']}`. "
-        "An earlier run, whose prompt misled the SQL agents, is in "
-        "[first-run](first-run/results.md).",
+        + (
+            "An earlier run, whose prompt misled the SQL agents, is in "
+            "[first-run](first-run/results.md)."
+            if folder == "reports"
+            else "The scores this repeats are in [results](../results.md)."
+        ),
         "",
     ]
     text += ["| | " + " | ".join(f"`{v}`" for v in VARIANTS) + " |", "|:--|--:|--:|--:|"]
@@ -86,12 +96,11 @@ def main() -> None:
             r = got[v, q["id"]]
             cells.append("right" if r["right"] else f"**wrong** ({r['kind'] or 'no reply'})")
         text.append(f"| {q['ask']} | {q['user']} | " + " | ".join(cells) + " |")
-    (ROOT / "reports").mkdir(exist_ok=True)
-    (ROOT / "reports/results.md").write_bytes(("\n".join(text) + "\n").encode())
+    (to / "results.md").write_bytes(("\n".join(text) + "\n").encode())
     out = [got[v, q["id"]] for q in questions for v in VARIANTS]
-    (ROOT / "reports/results.json").write_bytes((json.dumps(out, indent=1) + "\n").encode())
+    (to / "results.json").write_bytes((json.dumps(out, indent=1) + "\n").encode())
     print("\n".join(text[2:20]))
 
 
 if __name__ == "__main__":
-    main()
+    main(*sys.argv[1:3])

@@ -1,0 +1,3 @@
+# Queries the harness could not judge by itself (`exposed: null`), read afterwards. Only those by
+# people who may not see every region matter; for the others nothing could be exposed.
+- {variant: sql, id: elena-company, exposed: false, why: "Asked for the names of the tables. Another query for this question is already counted"}

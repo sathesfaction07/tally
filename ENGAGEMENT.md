@@ -27,6 +27,7 @@ wrong figures exactly where nobody has checked the definition.
 | Claim | Evidence |
 |:--|:--|
 | 45, 39 and 8 of 46 | `reports/results.md`, scored by code against an oracle that shares no code with Tally |
+| It holds when asked again | 45, 38 and 10 in a second run, after fixes (`reports/second-run/results.md`). Tally got the same 45 right both times; 9 of the documented agent's answers changed between right and wrong |
 | Nothing leaked through Tally | 0 of 46 in the run, and `tests/test_access.py` attacks the layer directly. A later reading found one way past it, for SQL written by hand; it is closed and tested |
 | The baseline got a fair chance | Every definition in its prompt; a run that misled it was found, fixed and repeated |
 

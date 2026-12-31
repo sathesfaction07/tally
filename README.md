@@ -13,6 +13,8 @@ are sure. One counted cancelled orders and the other didn't.
   but never does the sums or types the figures itself. If a question is unclear, it asks.
 - **Result:** 45 of 46 right. Giving the first AI the written definitions got it to 39, so agreeing what
   words mean was most of the gain.
+- **Asked again later:** after faults were fixed in Tally, all 46 questions were put to all three again. Tally got
+  45 again, the others 10 and 38.
 - **Why a forward deployed engineer:** someone has to sit down with the business, agree what each number
   means and who may see it, and build that in.
 
@@ -56,7 +58,7 @@ and 39 when its prompt also held every definition Tally uses.
 | Showed the asker figures they may not see | 3 | 2 | 0 |
 | Read data the asker may not see, even if not shown | 9 | 7 | 0 |
 
-[All results](reports/results.md) · [Engagement readout](ENGAGEMENT.md)
+[All results](reports/results.md) · [The same questions asked again](#asked-again) · [Engagement readout](ENGAGEMENT.md)
 
 ## The problem
 
@@ -132,7 +134,28 @@ Read these with care:
   data has traps put in on purpose. Expect a smaller gap elsewhere.
 - **"Read" is counted strictly.** It includes looking up the latest order date across all regions.
   The row above it counts only figures that reached the asker.
-- One model, one run of each question, and 46 questions.
+- One model and 46 questions. The table at the top is one run of each question.
+
+## Asked again
+
+On 30 and 31 December 2026, after the faults [found later](#found-later) were fixed, the same model got all 46
+questions again, once each. The rule was set beforehand: nothing changes in between, no question is repeated
+because its answer was wrong, and the result is reported whatever it is.
+
+| | `sql` | `sql_documented` | `tally` |
+|:--|--:|--:|--:|
+| **Right**, first time and again | 8, then 10 | 39, then 38 | **45, then 45** |
+| Gave a wrong figure as the answer | 29, then 29 | 3, then 7 | 0, then 0 |
+| Showed the asker figures they may not see | 3, then 1 | 2, then 1 | 0, then 0 |
+| Questions that changed between right and wrong | 2 | 9 | 0 |
+
+- **The fixes didn't cost Tally anything.** It got the same 45 right and missed the same one.
+- **A similar total can hide a lot.** `sql_documented` went from 39 to 38, but 9 of the 46 questions changed sides.
+  Ask it the same question next week, and the answer may be right one day and wrong the other.
+- **It isn't new evidence of how good Tally is on other questions.** They are the same 46, written by the same person.
+- When the free service was busy, a question was started over from the beginning. That happened to 7 of the 138.
+
+[Every answer of the second run](reports/second-run/results.md)
 
 ## How it is checked
 
@@ -161,8 +184,8 @@ On 29 December 2026 the code was read again, looking for ways round it. All of t
 
 Tally's own agent never writes SQL, so the first fault didn't touch its scores; it matters to anyone who
 uses the permission check for SQL from elsewhere. None of the scored questions met the others, and none of
-the saved replies breaks the new rule about figures. The scores weren't measured again. The changed code
-hasn't been run on BigQuery yet.
+the saved replies breaks the new rule about figures. All questions were then [asked again](#asked-again).
+The changed code hasn't been run on BigQuery yet.
 
 ## On BigQuery
 
